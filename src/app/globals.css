@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3ef;
+  --surface: #fffcf8;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --line: #e7e0d8;
+  --case: #c8102e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12100e;
+    --surface: #1c1917;
+    --ink: #f5f0ea;
+    --muted: #a8a29e;
+    --line: #3a342f;
+    --case: #e23b4a;
+  }
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100dvh;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
