@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { nextService, machineStatus, statusLabel } from "@/lib/status";
 import type { MachineStatus } from "@/lib/types";
 import { StatusChip } from "./status-chip";
@@ -19,7 +19,10 @@ export function FleetScreen() {
   const { machines } = useFleet();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<MachineStatus | "all">("all");
-  const today = useMemo(() => new Date(), []);
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    setToday(new Date());
+  }, []);
 
   const decorated = machines.map((machine) => ({
     machine,

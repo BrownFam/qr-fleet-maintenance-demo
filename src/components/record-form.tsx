@@ -3,7 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDay } from "@/lib/status";
 import { findMachine, useFleet } from "./use-fleet";
 
@@ -11,8 +11,10 @@ export function RecordForm({ id }: { id: string }) {
   const { machines, save } = useFleet();
   const machine = findMachine(machines, id);
   const router = useRouter();
-  const today = useMemo(() => formatDay(new Date()), []);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    setDate(formatDay(new Date()));
+  }, []);
   const [hours, setHours] = useState(machine ? String(machine.hours) : "");
   const [acres, setAcres] = useState(machine?.acres === null || machine?.acres === undefined ? "" : String(machine.acres));
   const [intervalId, setIntervalId] = useState(machine?.intervals[0]?.id ?? "");

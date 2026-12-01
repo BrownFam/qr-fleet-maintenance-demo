@@ -2,7 +2,7 @@
 
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { machineStatus, snapshotInterval, statusLabel } from "@/lib/status";
 import { StatusChip } from "./status-chip";
 import { findMachine, useFleet } from "./use-fleet";
@@ -10,7 +10,10 @@ import { findMachine, useFleet } from "./use-fleet";
 export function EquipmentScreen({ id }: { id: string }) {
   const { machines } = useFleet();
   const machine = findMachine(machines, id);
-  const today = useMemo(() => new Date(), []);
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    setToday(new Date());
+  }, []);
 
   if (!machine) {
     return (
@@ -53,9 +56,11 @@ export function EquipmentScreen({ id }: { id: string }) {
           <p className="text-sm text-[var(--muted)]">Next up</p>
           <h2 className="text-xl font-semibold">{next.interval.label}</h2>
           <p className="mt-1 text-sm">
-            {next.remaining <= 0
-              ? `${Math.abs(next.remaining)} ${next.unit} past due`
-              : `${next.remaining} ${next.unit} remaining`}
+            {next.datePending
+              ? "Checking the date"
+              : next.remaining <= 0
+                ? `${Math.abs(next.remaining)} ${next.unit} past due`
+                : `${next.remaining} ${next.unit} remaining`}
           </p>
           <div className="mt-3 h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
             <div
@@ -84,7 +89,7 @@ export function EquipmentScreen({ id }: { id: string }) {
               </div>
               <p className="text-sm text-[var(--muted)]">
                 Every {snap.interval.every.toLocaleString()} {snap.unit === "days" ? "days" : snap.unit}.{" "}
-                {snap.remaining <= 0 ? `${Math.abs(snap.remaining)} past` : `${snap.remaining} left`}
+                {snap.datePending ? "date pending" : snap.remaining <= 0 ? `${Math.abs(snap.remaining)} past` : `${snap.remaining} left`}
               </p>
             </li>
           ))}

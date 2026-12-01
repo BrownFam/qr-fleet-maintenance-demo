@@ -15,6 +15,7 @@ export type IntervalSnapshot = {
   ratio: number;
   state: IntervalState;
   unit: "hrs" | "ac" | "days";
+  datePending: boolean;
 };
 
 function parseDay(iso: string): number {
@@ -36,9 +37,21 @@ export function formatDay(date: Date): string {
 export function snapshotInterval(
   machine: Machine,
   interval: ServiceInterval,
-  today: Date,
+  today: Date | null,
 ): IntervalSnapshot {
-  if (interval.meter === "calendar") {
+  if (interval.meter === "calendar" && today === null) {
+    return {
+      interval,
+      current: 0,
+      dueAt: interval.every,
+      remaining: interval.every,
+      ratio: 0,
+      state: "ok",
+      unit: "days",
+      datePending: true,
+    };
+  }
+  if (interval.meter === "calendar" && today) {
     const last = parseDay(interval.lastDate);
     const due = last + interval.every * 86_400_000;
     const now = dayStamp(today);
@@ -53,6 +66,7 @@ export function snapshotInterval(
       ratio,
       state: stateFor(remaining, ratio),
       unit: "days",
+      datePending: false,
     };
   }
 
@@ -69,6 +83,7 @@ export function snapshotInterval(
     ratio,
     state: stateFor(remaining, ratio),
     unit: interval.meter === "hours" ? "hrs" : "ac",
+    datePending: false,
   };
 }
 
@@ -85,7 +100,7 @@ const RANK: Record<MachineStatus, number> = {
   down: 3,
 };
 
-export function machineStatus(machine: Machine, today: Date): MachineStatus {
+export function machineStatus(machine: Machine, today: Date | null): MachineStatus {
   if (!machine.inService) return "down";
   let worst: MachineStatus = "ok";
   for (const interval of machine.intervals) {
@@ -95,8 +110,10 @@ export function machineStatus(machine: Machine, today: Date): MachineStatus {
   return worst;
 }
 
-export function nextService(machine: Machine, today: Date): IntervalSnapshot | null {
-  const snaps = machine.intervals.map((interval) => snapshotInterval(machine, interval, today));
+export function nextService(machine: Machine, today: Date | null): IntervalSnapshot | null {
+  const snaps = machine.intervals
+    .map((interval) => snapshotInterval(machine, interval, today))
+    .filter((snap) => !snap.datePending);
   snaps.sort((a, b) => a.remaining / Math.max(a.interval.every, 1) - b.remaining / Math.max(b.interval.every, 1));
   return snaps[0] ?? null;
 }

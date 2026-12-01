@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { machineStatus, snapshotInterval } from "./status";
-import { applyRecord, EMPTY_OVERLAY, mergeFleet } from "./store";
+import { applyRecord, clearOverlay, EMPTY_OVERLAY, mergeFleet, writeOverlay } from "./store";
 
 const today = new Date(2026, 10, 30);
 
@@ -46,4 +46,9 @@ test("return to service clears the down flag", () => {
   assert.ok(farmall);
   assert.equal(farmall.inService, true);
   assert.notEqual(machineStatus(farmall, today), "down");
+});
+
+test("storage writes fail closed when localStorage throws", () => {
+  assert.equal(writeOverlay(EMPTY_OVERLAY), false);
+  assert.equal(clearOverlay(), false);
 });

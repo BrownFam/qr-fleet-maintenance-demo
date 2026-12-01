@@ -47,12 +47,22 @@ export function readOverlay(): FleetOverlay {
   }
 }
 
-export function writeOverlay(overlay: FleetOverlay): void {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(overlay));
+export function writeOverlay(overlay: FleetOverlay): boolean {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(overlay));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-export function clearOverlay(): void {
-  window.localStorage.removeItem(STORAGE_KEY);
+export function clearOverlay(): boolean {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function applyRecord(
